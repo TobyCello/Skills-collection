@@ -4,7 +4,7 @@ description: |
   Builds a sized, CEO-ready AI transformation value case for any company from its financial statements: reads the P&L, balance sheet and cash flow, finds value drivers and peer gaps, researches AI techniques and market solutions per lever, sizes initiatives with evidence weights and overlap haircuts, and reconciles every view so all numbers tie. Strongest for price/margin-led and distribution-led businesses. Use for "build an AI value case for <company>", "where can AI improve margin", "size AI initiatives from the annual report", "AI transformation roadmap from the financials", "map our AI initiatives to strategy pillars", "reconcile the AI initiative register". Do NOT use for general AI explainers, building a single model, or restyling an existing deck or document (use pptx or docx).
 metadata:
   category: productivity
----
+
 
 # AI Value Case
 
