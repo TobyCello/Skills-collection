@@ -1,0 +1,159 @@
+---
+name: ma-valuation-template-guidance
+description: "Guidance for understanding, mapping, populating, tailoring and explaining M&A valuation Excel templates (modeled on the USON CSA template and the PRISM/SERA template) so an agent can work across business units. Use this skill whenever the user mentions an M&A valuation model, QoE P&L, McK mapping, standalone vs synergized cases, synergies, consideration or purchase price, NPV, IRR, eIRR, pmIRR, EV, ROIC, payback, EBITDA multiples, synergy retained, accretion/dilution, sensitivity tables, approval or leadership slides, hitting a target return, or asks how to standardize or automate a deal model across business units, even if they do not name USON or PRISM."
+---
+
+# M&A valuation template guidance (USON, PRISM, cross-BU)
+
+## 0. Use and rules
+Evidence tags: **[V]** verified in a workbook (formulas, labels, saved values); **[I]** inferred; **[H]** hypothesis or design proposal.
+
+Sources: USON CSA template (59 tabs, populated example; quoted values are examples only); PRISM/SERA template (52 tabs, BLANK model: structure and formulas, no numbers); intake examples (Gulf Coast, Blue Ridge, RMI, Amgen/BeOne); James's email. Leadership decks were not seen; Sec 11 is derived from Approval/Summary tabs [I].
+
+Rules for the agent:
+1. Never invent numbers. Saved values are template examples only.
+2. Separate facts, policy, judgment assumptions and decision variables (Sec 5). Only decision variables may be moved to hit a target without extra justification.
+3. Never silently change a fact or assumption to hit a target. Log before, after, reason, evidence.
+4. Prefer existing formulas; preserve formats, validations and links.
+5. Map unfamiliar templates with the discovery procedure (Sec 13); do not force USON or PRISM shapes.
+6. Run the pitfalls list (Sec 14) on every template.
+7. State units: USON QoE is in $000s and P&L Analysis in dollars (unit factor B6 = 1000); PRISM is USD millions (Units 1000).
+
+## 1. Purpose
+Explain how M&A valuation workbooks are built; map a new BU to the McK structure; populate standalone and synergized cases; run sensitivities; explain results; support the analyst workflow of starting from a target return or price and adjusting decision variables and justified assumptions until met (price-setting under a hurdle, not open-ended valuation [V: James]). Non-goals: replacing judgment on adjustments, growth, synergies or consideration; assuming other business types share USON/PRISM drivers [H].
+
+Spine (all models): source data -> inputs -> McK-mapped P&L -> standalone base -> synergy modules -> pro forma -> dated cash flows -> metrics -> approval outputs. What varies by business: driver tree, synergy set, deal structure.
+
+## 2. The two reference models [V]
+| | USON CSA | PRISM / SERA |
+|---|---|---|
+| Business, valued | Oncology services agreement: net management fee + enterprise add-ons (MMS, Ontada, SCRI, GPO, distribution fees) | Retina practice acquisition: unlevered FCF (NOPAT + D&A - capex - WC change) + terminal value |
+| Payment | Consideration typed per term, paid on a cadence, amortized as contra revenue | Purchase price; 80% initial + 2 puts (Equity Roll 1/2); rollover 10% or 20% |
+| Source, time | Monthly QoE P&L (Jan-2024..Apr-2026), McK label in col D, handoff cols CY:DA; 10-40 yr terms | PRISM P&L (Accrual), BS, Census, Providers; annual; target FY recalendarized to McK FY |
+| Scenario control | Approval!C11 term selector; switches C3:C6 | Inputs!E37 chooser (1-5) via CHOOSE over 4 case blocks; toggles A-K |
+| Synergies | Netted in P&L Analysis R:U + RCM, Managed Care, Ontada, Contemporary Model schedules | One tab each (Synergy#1..#10) -> Syn_Support Model -> Synergies |
+| Returns | eNPV, pmNPV, EV, eIRR, pmIRR (XIRR), payback | EV, transaction NPV, XIRR, ROIC, payback, entry multiple, synergy retained |
+| Outputs | Approval, Walk, Margins, Synergy Share, Consideration Sensitivity | Summary, Valuation Tables, Value Bridge, Accretion-Dilution, Sensitivity |
+
+## 3. Seven-layer architecture
+1 **Source** (target facts): USON QoE P&L + practice tabs (BS, Roster, AR Aging, Leases, Production...; mostly blank); PRISM P&L, BS, Census, Providers, WC, Depreciation. 2 **Inputs** (case, toggles, deal terms): USON Inputs + Approval; PRISM Inputs. 3 **Mapping** (McK labels, adjustments, calendarization): USON QoE col D + P&L Analysis; PRISM FSM_Standalone_Target_CYE -> FSM_Standalone_McK_FYE. 4 **Base** (Year 1 + drivers): USON Standalone/Synergized Base (+ New Physicians, New Site); PRISM FSM_Standalone_McK_FYE, FSM_ProForma_McK_FYE. 5 **Synergies** (signed impacts): USON P&L Analysis R:U, RCM, Managed Care, Ontada; PRISM Synergy#1..#10, Drug schedule, Syn_Support Model, Synergies. 6 **Valuation** (dated cash flow -> metrics): USON Standalone/Synergized Valuation + Returns; PRISM DCF SA, DCF, DCF Split-Divisional, Equity Roll, FMV. 7 **Outputs**: USON Approval, Walk, Margins, Synergy Share; PRISM Summary, Value Bridge, Valuation Tables.
+
+## 4. McK mapping
+Hierarchy (USON QoE P&L) [V]: **Level 1** col B ("Revenue - ", "COGS - ", "SG&A - ", trailing " - " kept); **Level 2** col C, 38 lines (e.g. "Revenue - Clinic drug", "COGS - Clinic drug costs", "SG&A - Rent"); **McK Mapping** col D, a 53-item dropdown stored at QoE P&L!B201:B253, applied to D8:D65 and D67:D72.
+
+Rules: one source line -> exactly one McK label, never split one line; if a Level 2 is chosen its McK label is the template pairing (override only with a note); each McK label sits under one Level 1 except "Repairs and Maintenance" and "Utilities and Other" (both COGS and SG&A; follow the Level 2); 22 of 53 labels have no Level 2 (assign Level 1 by nature, mark "assigned"); physician rows (Physician wages / payroll taxes / benefits, no prefix) sit under COGS and map to Physician Retainage; income taxes and "Other (income)/expense" -> Interest Expense; D&A -> Total Depreciation; other income -> Other Revenue; interest or investment income -> Non Patient Income; leave subtotals, headers, ratios and per-share lines unmapped except Total revenue -> Net Patient Revenue and Net income -> Net Income.
+
+The 53 labels: Gross Drug Revenue, Gross All Other Revenue, Gross Patient Revenue, Net Drug Revenue, All Other Net Revenue, Net Patient Revenue, Non Patient w/o Research, Research Revenue USON, Research Revenue Other, LRP Drug Revenue, RCM Synergy Revenue, Managed Care Synergy Revenue, Other Revenue, Non Patient Income, Infusion Drugs Expense, Net Rebates, Supplies Operations, Drugs & Medical Supplies, Admn Sal & Benefits, Personnel - Regional Accounting Salary, Med Sal & Benefits, MLM Sal & Benefits, Business Office Alloc, General Insurance, Other Taxes, Regional Alloc. Office/Rent, Rent Exp, Equipment Rent, Repairs and Maintenance, Tax Penalties, Utilities and Other, Bad Debt Exp, Dues & Subscriptions, Licenses Exp, Malpractice Insurance, Total Marketing, Med Sub Contractors, Meetings Exp, Mgmt Info Systems, IT Allocation, Office Expense, Other G&A, Postage Exp, Prof Services, Recruiting Costs, TxO Allocations, Service Charges, Travel & Entertainment, Training Exp, Interest Expense, Total Depreciation, Physician Retainage, Net Income. Also typed outside the list: "Net Income Before Phycomp" (QoE P&L!D74).
+
+Unpaired labels [I]: revenue labels -> Revenue - ; Interest Expense, Total Depreciation, Drugs & Medical Supplies, MLM Sal & Benefits -> COGS - ; allocations, Bad Debt, Licenses, Malpractice, Meetings, Postage, Tax Penalties -> SG&A - .
+
+Automation [H]: memory -> regex with section context -> local embeddings -> LLM only for unseen low-confidence headers -> human review; confidence bands High >= 0.85, Medium 0.65-0.84, Low 0.45-0.64, Review < 0.45; always return a label and flag low confidence.
+
+## 5. Variable classes and inputs
+Variable classes: **Facts** (QoE P&L, balance sheet, census; diligence only); **Policy** (discount and tax rate, per-doctor allocations, DOA thresholds; finance/governance); **Judgment assumptions** (growth, synergy sizing, ramps, WC days; deal team with evidence); **Decision variables** (consideration, cadence, term, fee %; deal lead/solver); **Switches** (scenario chooser, toggles, On/Off flags); **Sensitivity parameters** (multiple ladder, rollover, hurdle x LTGR; analyst).
+
+Inputs set = one case (single values, saved with the case, loaded by default). Sensitivity parameters = ladders around the case (many runs, cached, stale when case or ranges change). A parameter can be in both: base multiple 12 in the case, 13 and 14 in the ladder [V: PRISM H31, Sensitivity E4:F4]. Toggle states are case inputs; they become sensitivity only when run repeatedly flipped (attribution).
+
+**USON inputs [V].** Inputs tab: ~88 typed cells vs 1,226 formulas, only C17 and C29 validated. C8 physicians (51); C10 discount 11%; C11 6.4%; C12 4.31%; C14 tax 26%; C15 overhead 500,000; C17 Ontada On/Off; C19:C24 WC days; growth rows 36-41 (to col AQ); standalone rows 54-59 link to them (E54 = E36: growth is shared, NOT a synergy); drug savings E43:G43; allocations D64:D67; D90 valuation date. Approval: C3 fee 20%; C4 New Site; C5 GPO/DEP; C6 managed care; C11 term selector (B11 is the label); row 13 terms E:K = 10..40 Year; row 36 consideration typed per term (250M..750M); D85:D104 payment cadence (40/15/15/15/15/0 %). P&L Analysis typed: M25, M26, M40, M41, M45, M53, M60, M77; Q zeros; V39..V86, W26, W39:Y39 (synergy drivers); S35 = 2,186,323; I92, I93. Synergized Base E128 (4%), E132 (3%). Typed schedules: PF12 Ramp, 505B2 Drug, Adj Walk, Capex.
+
+**PRISM inputs [V].** Inputs: general rows 10-17 (Project Name, Close Date, USD, Millions); calendarization rows 20-30, factor E33 = YEARFRAC(E24,E27), E34 = 1 - E33; chooser E37; DCF inputs E42:E48 (valuation date, hurdle, LTGR, price inflation 1-10, forecast years, tax, purchase price = -'Equity Roll 1'!C7); toggles E55:E67 (A-K: flag, Split|McK tag, stub note); case drivers rows 77+ via CHOOSE($E$37, 4 case blocks at W, AI, AU, BG; 308 formulas). Also Equity Roll (price, ownership, puts), Accretion-Dilution (price, % debt, interest, tax, shares), drivers inside each Synergy tab, Valuation Tables H31 multiple (typed).
+
+New-BU input checklist: identity/timing; source pack; policy; drivers; synergy set; deal terms; scenarios; sensitivity specs.
+
+## 6. Process and calculation flow
+Generic: source + inputs -> mapping/calendarization -> normalized Year-1 McK P&L -> standalone base; synergy modules read standalone drivers -> signed impacts netted by (period, McK line) -> pro forma = standalone + net -> dated cash flows (tax, capex, WC, consideration, timing, party tags) -> metrics -> outputs.
+
+**USON [V].** QoE col D -> P&L Analysis D:F `=SUMIFS('QoE P&L'!<col>:<col>,'QoE P&L'!$D:$D,$B<row>)*$B$6` (147 cells; cols CY 2024, CZ 2025, DA LTM Apr-26, diligence-adjusted). Col O -> Standalone Base `F29 =VLOOKUP($B29,'P&L Analysis'!$B:$U,14,FALSE)`; col U (index 20) -> Synergized Base. Roll-forward `G29 =(F29+F34+F35+F36)*(1+HLOOKUP(G$5,Inputs!$D$53:$AQ$59,2,FALSE))`. Valuation F29 = Base + New Physicians + New Site; F40 Net Operating Revenue, F98 Total Expenses, F100 Predistribution Pool, F103 Physician Retainage, F107 Management Fee (= F100 - F103). Returns -> Approval (`K49 ='Synergized Returns'!J7`). Branches cross-read: Standalone Base reads Synergized Base (78 cells) and Valuation (20); Synergized Base reads Standalone Valuation (35; `F109 = F107 - 'Standalone Valuation'!F107`); P&L Analysis reads Synergized Valuation (S33, U99). P&L Analysis checks: pool (row 98) = Physician Retainage + Net Income (row 112 = 0); EBITDA (BPC) row 115 vs row 116 check; checks point at fixed QoE rows 14, 58, 72. Expenses positive, rebates negative.
+Enterprise cash flow: profit participation (F126) - corporate overhead (F128) - Contemporary Model overhead (F129) - integration (F130) = net management fee; - amortization of consideration (consideration/term) -> EBT -> tax -> EAT; + amortization - consideration payments; + cost of capital, depreciation, - capex, - inventory, - WC, + MMS, Ontada, SCRI, GPO, distribution fees (net of tax). Practice-management flow uses practice-management adjustments only, so pmIRR excludes drug/GPO/distribution.
+
+**PRISM [V].** Target data -> FSM_Standalone_Target_CYE -> FSM_Standalone_McK_FYE -> + Synergies -> FSM_ProForma_McK_FYE (revenue, COGS, opex, capex, WC = standalone + synergies by line). Synergies tab = toggle x year flag x Syn_Support Model block (20 rows apart). DCF: EBITDA -> EBIT -> tax -> NOPAT; + D&A - capex - WC change = UFCF; mid-point factor, partial-year adjustment; NPV + terminal value (TVGR) = operating EV, then "TAB" line, total EV; XIRR vs purchase price; ROIC = NOPAT / average invested capital; payback; checks vs FSM tabs.
+
+Discounting [V]: mid-point factor `1/(1+r)^period`, steps of 0.5, Year 0 undiscounted; USON Year 0 = Inputs!D90 then +365.25 days; hurdle = USON Inputs!C10, PRISM Inputs!E43.
+
+## 7. Standalone: base, valuation, returns
+Standalone = the target without the buyer's synergies: normalized Year-1 McK P&L + forecast engine (driver build or growth by line), valued through the same engine; it is the seller's floor and the reference for synergy value [I].
+- USON: Standalone Base (col O; growth Inputs 53-59) -> Standalone Valuation (+ New Physicians/Sites) -> Standalone Returns (EV feeds Synergy Share; Approval rows 60, 63, 64 use SA EBITDA and multiples).
+- PRISM: FSM_Standalone_McK_FYE built bottom-up (providers x visits x injections x price, service revenue per visit, price inflation; case-driven cost ratios) -> DCF SA + FMV (standalone yr 5) -> EV (Standalone), SA P&L.
+Checks: Year 1 ties to source; know which drivers are shared with the synergized case; no synergy toggle or synergy-linked cost leaks in; units and FY align with the valuation date.
+
+## 8. Synergy value
+Synergy value = synergized value - standalone value, from signed incremental impacts (revenue, cost, capex, WC); dis-synergies and integration costs are negative impacts in the same netting [V].
+Program [H]: standalone base -> each active module reads standalone drivers and declared upstream modules -> signed impact rows (module, period, McK line, amount, party tag) -> gate (toggle x active-year x scenario drivers) -> net by (period, McK line) -> pro forma -> cash flows -> metrics. Store the ledger by module (never net before storing) so each synergy can be toggled and attributed; USON nets all in col S, but col W holds a driver per line, so it can be decomposed.
+Module types [H]: rate uplift/differential (Drug GPPI, Distribution/GPO, card rebate, managed care rate); unit economics (new providers, clinical trials); cost change (HR, IT, billing dis-synergies); one-time cost (transaction, buy-out, integration).
+PRISM toggles A-K (Inputs 55-67) [V]: A Drug GPPI; B Distribution/GPO; C Clinical Trial Program; D New Provider Addition; E Credit Card Rebate; F Managed Care Rate; G Transaction costs; H HR Dis-Synergy; I IT Dis-Synergy; J Billing & Collection Fees; K Buy out current distribution agreement. Tabs #3, #4, #6, #7 are DRAFT; where G and K calculate is unconfirmed; Value Bridge uses different letters and labels.
+Interactions [V]: #2 incremental gross spend = synergized minus standalone Drug schedule (FG175 - FG51); #5 reads #2 (F11, F12); #8 reads #1 incremental physician comp (G54); #10 reads #1 synergized injection revenue (G42). Order: Drug schedule -> #1, #9 -> #2, #8, #10 -> #5 -> net. USON: net rebates follow drug expense (S41 = (K41/K40) x S40); drug savings S40 = K40 x -W40 (W40 = V39 x W39); Approval rows 28-33 split practice-management AOP from PSaS AOP (MMS, Ontada, SCRI, Distribution/GPO). Neither model has an explicit overlap cap; double counting (e.g. GPPI and Distribution/GPO on drug spend) is a design decision [I].
+Scenarios: PRISM chooser says 1-5 but every CHOOSE has 4 options (5 errors); USON scenario = term selector + switches. Target design: scenario = data (operating case + toggle set + driver overrides + deal terms) [H].
+Customization [H]: parameterize a module; compose from an archetype; or write a custom module obeying the contract (declared inputs, outputs, dependencies, a test). Tailor cash flow per synergy via ramp, start/end, one-time costs, tax flag, party tag. Simulate with scenarios, toggle runs (state order), grids, seeded Monte Carlo, in an engine.
+
+## 9. Metrics and formulas
+| Metric | Definition | USON | PRISM |
+|---|---|---|---|
+| eNPV / pmNPV | Sum of discounted enterprise / practice-mgmt flows (consideration included) | Synergized Returns D326/D327; Approval K49 | Transaction NPV = EV synergized - PV of price (H14) |
+| EV | Discounted flows (+ terminal value) | Returns D328; Synergy Share rows 9-10 ($M) | DCF rows 61, 63; Valuation Tables H10, H11 |
+| XIRR | Rate setting dated net flows to zero | eIRR D333, pmIRR D336 (40 Yr: J11, J12) | Valuation Tables H15 = 'DCF Split-Divisional Both'!E199 |
+| Payback | Years until cumulative flow >= 0 | Returns D319 (J10) | DCF rows 116-124; K17 typed |
+| ROIC | NOPAT / average invested capital | Approval Mgmt Fee less ROIC | DCF 97-113; Sensitivity avg, Yr 10, max |
+| Discounted EBITDA multiple | (PV consideration + assets + NWC) / EBITDA | Approval K63 SA, K67 synergized | Implied entry multiple H18 = headline price / LTM EBITDA |
+| Undiscounted multiple | (Total consideration + assets + NWC) / EBITDA | K64, K68 | Headline price basis |
+| Synergy retained | 1 - (Investment - EV_SA) / (EV_Syn - EV_SA); PV version uses PV of payment schedule | Synergy Share rows 14, 18; Approval K70, K71 | H25-H26 |
+Also: consideration / management fee = K36 / K20; PDP CAGR (Approval rows 74-82, years 3..40); accretion/dilution (Accretion-Dilution tabs: price, financing, interest, tax -> adjusted EPS); DOA level (Approval row 16 vs McK DOA Levels). DOA Investment Amount (row 15) = consideration + new assets + WC + inventory + acquired assets (excludes accrued interest) [V]. eIRR includes incremental drug distribution/GPO; pmIRR is practice management only [V: James]. Metric formulas stay fixed; users choose which to show and set discounting, terminal value and tax parameters [I].
+
+## 10. Sensitivity and in-page modification
+PRISM [V]: purchase multiple Valuation Tables H31 = 12 (typed, "<= Manually Enter"; headline price H12 = H30 x H31; H30 = LTM EBITDA Inputs!I221); entry multiple ladder Sensitivity E4 = 14, F4 = 13 (ROIC Evolution labels 14X/13X/12X); rollover 20% and 10% (C3, H3); hurdle x LTGR EV grid M28:Q33; captured: IRR, synergy retained, headline price, ROIC (avg, Yr 10, max) (result cells empty in the blank file); payback K17 typed.
+USON [V]: Consideration Sensitivity steps consideration by $5M against eIRR, pmIRR, multiples, term. Saved values show identical eIRR (12.52%) and pmIRR (6.1%) from $665M to $715M while the multiple changes: verify it responds before use.
+Caching [H]: a spec (axes, values, outputs) references a case version; the engine runs all combinations, stores results keyed by hash(case)+hash(spec); the page reads only the cache with a stale flag and refresh. Attribution runs record their mode (each on alone, each off from full, cumulative in a stated order; order matters). Rules: only the base value lives in the case; ladders live in the spec; typed outputs and typed label text (e.g. hurdle) must be linked or flagged.
+
+## 11. Leadership slide metrics [I: decks not seen]
+USON approval pack (Approval, per term 10-40 Year) [V]: # physicians; DOA investment amount and level; management fee %; AOP build (Management Fee less ROIC, Assets Cost of Capital, contra revenue, corporate and Contemporary Model overhead, integration, Total Practice Management AOP, MMS, Ontada, SCRI, Distribution/GPO incremental, Total PSaS AOP, Total Enterprise AOP); capital investment (consideration, assets, inventory, WC, eCAR, Total Investment); discount rate, NPV, payback, eIRR, pmIRR; multiples (SA and synergized EBITDA, discounted and undiscounted multiples, consideration / management fee); synergy retained total and PV; PDP CAGR; payment schedule.
+James's approved 40-year outputs [V]: EBITDA $23,943,101 SA / $23,145,363 synergized; NPV $13,856,168; eIRR 11.2%; pmIRR 4.8%. They come from his edited file; the template's saved 40 Year column differs (EBITDA 26.9M / 26.1M, eNPV 50.7M, eIRR 11.75%, pmIRR 5.95% at $750M): reference only.
+PRISM pack [V]: EV standalone and synergized; headline price; PV of price; transaction NPV; IRR; synergy retained; payback; implied entry multiple; PV of payment schedule (close, yr 5, yr 10 incl. puts); Value Bridge; Accretion-Dilution; Sensitivity.
+Common set [I]: transaction summary; standalone vs synergized and price range; returns by party view; multiples; synergy retained and bridge; P&Ls; sensitivities; approval level, open items.
+
+## 12. Analyst playbook: reaching a target
+From James's email [V]: diligence changes the QoE P&L; everything else is dynamic; the analyst adjusts growth assumptions and consideration to hit target returns or multiple, always a judgment; lower base-year EBITDA lowers IRR, NPV, multiples and AOP at the same consideration, so consideration is reduced; higher drug expense lowers EBITDA but raises eIRR via GPO/distribution margin.
+Steps:
+1. Fix the target: metric, threshold, term (e.g. eIRR >= hurdle at 40 Year; NPV >= 0; discounted multiple <= X); record who set it.
+2. Load the case; confirm units, valuation date, term, scenario, toggles.
+3. Update facts only through diligence (QoE P&L and adjusted columns), one ledger entry per adjustment with source and rationale; recheck mapping coverage.
+4. Recalculate; capture EBITDA (SA and synergized), NPV, eIRR, pmIRR, payback, multiples, synergy retained.
+5. Diagnose the gap: P&L change -> EBITDA -> cash flow -> NPV/IRR; separate facts, assumptions, price.
+6. Levers in order: (a) decision variables (consideration first, then cadence, term, fee %), solved to target and rounded to the page step (e.g. $5M); (b) judgment assumptions only with evidence (growth, synergy sizing, ramps, WC days); (c) never change facts.
+7. Log every change (before, after, reason, evidence, approver); report headroom = share of target met by price vs assumptions; if the target needs higher growth or synergy, say so.
+8. Run sensitivities; refresh caches.
+9. Check ties (checks = 0, totals tie, no REF errors, grids respond, DOA recomputed).
+10. Explain direction and reason for each key metric, what was fixed and what judgment was applied; prepare slides; obtain sign-off at the DOA level.
+Solve price [H]: consideration enters USON returns twice (investment, Approval K15 = K36 + ...; contra revenue K23 = -K36/40), so NPV is not closed-form in price: use a numeric root-finder on the minimum margin across targets, bounded by standalone EV (floor) and synergized EV (ceiling). Modes: forward, solve price, reverse (price -> required growth or EBITDA), bridge (explain a change between versions). Pricing range [V]: synergy retained 100% = paying only standalone value; 0% = paying full synergized value; negative = paying more.
+Direction rules [I]: lower base EBITDA -> NPV/IRR down, multiples up, retained down; lower consideration -> NPV/IRR up, multiples down, retained up; higher discount rate -> NPV down; higher growth -> NPV/IRR up; add revenue synergy -> returns up, retained down at fixed price; add dis-synergy or integration cost -> returns down, retained up; higher drug expense (USON) -> SA EBITDA and pmIRR down, eIRR may rise.
+
+## 13. Standardized vs business-specific; onboarding
+**Standardized [V]:** seven layers; McK hierarchy and rules; P&L Analysis group-by, subtotals and checks; calendarization and mid-point discounting; metric definitions (Sec 9); standalone vs synergized as one engine with and without synergy operations; synergy netting by (period, McK line) x toggle x active-year; sensitivity pattern (base in case, ladders in spec, cached); output set; variable classes.
+**Business-specific:**
+| Layer | USON | PRISM | Other types [H] |
+|---|---|---|---|
+| Deal structure | Consideration + cadence + term (10-40 yr) + fee % | Price, 80% + 2 puts, rollover, financing | GPO/channel: contract or fee based; trials: backlog based; confirm |
+| Revenue and cost build | Top-down growth by line (personnel, drug, supplies, facilities, G&A); New Physicians/Sites | Bottom-up providers x visits x injections x price; case cost ratios | GPO: volume x fee %; channel: volume x margin; access: scripts x fee; trials: backlog x conversion x rate |
+| Synergies | Drug savings, GPO, DEP, cost %, allocations, Contemporary Model, overhead, Ontada, MMS, SCRI, RCM, managed care | Toggles A-K | Volume aggregation, fee uplift, margin, WC days |
+Driver tree [H]: node types volume, rate/price, growth %, percent of base, per-unit cost, fixed/step cost, pass-through, backlog conversion, WC days, capex per capacity unit, deal parameter; each driver has scope (standalone, synergy, deal), who sets it, McK mapping, build mode (bottom-up if volume data exists, else base x growth). Synergy = effective driver (standalone + operations) minus standalone driver, applied to the base. Deal variants (services agreement, equity with puts, asset purchase, JV/minority, earn-out) emit the same dated cash-flow table.
+**Discovery procedure:** (1) inventory tabs (visibility, formulas vs typed, hidden modules); (2) cross-tab dependencies; (3) classify tabs into the seven layers with [V]/[I]; (4) find outputs first and trace back; (5) find inputs (typed constants, validations, "Inputs/Drivers/Toggle/Scenario"); (6) find switches (1/0, On/Off, CHOOSE/INDEX; validation vs option count); (7) find P&L spine, unit factor, calendarization; (8) find synergy structure and where toggles apply; (9) find sensitivity pages (live vs pasted); (10) run Sec 14; (11) map to canonical objects; (12) report standardized, specific, manual, risky, SME questions.
+Source adaptation: basis (accrual/cash/tax), units, signs, FY vs McK year; entities, intercompany, minority interest; partial years, missing comparatives; compare totals across chart-of-accounts changes; flag source errors.
+SME questions: structure? drivers and volume data? synergies, beneficiary, sizing, start? approved metric set (MOIC, ROIC)? approval thresholds, slide formats? manual cells and owners? a populated reference model?
+
+## 14. Known issues and pitfalls [V unless noted]
+1. PRISM toggles act only in Synergies aggregation (none in Synergy tabs): #1 off with #8/#10 on leaves costs without benefit.
+2. PRISM chooser 1-5 but 308 CHOOSE formulas have 4 options; no validation.
+3. PRISM hurdle typed as text (Valuation Tables H8 "13.0% / 2.5%" vs Summary "12.0%"); Inputs hurdle blank. Payback K17 typed.
+4. PRISM Value Bridge col C blank, no toggle references, labels differ; order-dependent. Synergy #3, #4, #6, #7 are DRAFT. "Prism" typed in ~40 labels.
+5. USON McK presentation P&L tabs: REF errors L71:P71, divide-by-zero L58:P58.
+6. USON blank intake tabs (Production, BS, Roster, AR Aging...): dependents return zero (P&L Analysis F8:F9).
+7. USON typed overrides in P&L Analysis (M, Q, V:Y, W26, I92:I93, S35); results read back into the P&L layer (S33, U99, O99); two-way chains (505B2 Drug, Adj Walk).
+8. USON branches cross-read; growth shared (Inputs 54-59 = 36-41); only 2 validated Inputs cells; check rows use fixed QoE rows 14, 58, 72.
+9. USON Approval K60, K61 are =J60, =J61 (40 Year EBITDA = 35 Year column); selector value is C11 not B11; Consideration Sensitivity shows identical IRR across prices in saved values.
+10. USON consideration enters twice (K15, K23): NPV non-linear in price.
+11. Gulf Coast: intercompany fee not eliminated. Blue Ridge: 2026 net income SUM(H5:H20) skips interest row 21 ($43,000); no 2025 monthly data for LTM.
+12. Mapping a subtotal and its components double counts.
+
+## 15. Glossary, schemas, checklist
+Glossary (expansions not in files; do not expand client-facing): eIRR = enterprise IRR incl. incremental drug distribution/GPO; pmIRR = practice-management IRR excl. [V: James]; management fee = pool less physician share; PDP = predistribution pool [I]; DOA = approval authority level [I]; Phycomp = physician compensation [I]; AOP, PSaS, eCAR, GPPI, LRP, MMS, SCRI, DEP, TAB, Split|McK: meaning not given.
+Schemas [H]: case snapshot (general, calendarization, policy, operating case, toggles with tag and stub, deal terms, evidence per input, status); synergy manifest (id, type, archetype, attribution, depends_on, drivers with range and sign-off flag, base, outputs with McK label/effect/timing/tax, active_years, ramp, distribution, tests); dated cash-flow table (scenario_id, run_id, date, party, line_type, line_id, mck_category, amount, tax_flag, recurring_flag; custom lines need declared party, type, tax treatment; metric formulas cannot be overridden); change record (change_id, location, before, after, class, reason, evidence, effect, approver).
+Run program [H]: load standalone; sort active modules by depends_on; skip or zero a module whose upstream is off; compute, gate by toggle x active-year, append to ledger; net by (period, McK line); pro forma = base + net; build cash flows; compute selected metrics.
+Checklist: units and FY aligned; every numeric source row mapped, subtotals unmapped; checks rows 112 and 116 = 0; standalone excludes all synergies; no dependent module live with upstream off; chooser valid; slide rate equals Inputs cell; sensitivity grids respond and caches fresh; no presentation-tab errors; every changed assumption has evidence and headroom reported; DOA recomputed; explanation drafted.
