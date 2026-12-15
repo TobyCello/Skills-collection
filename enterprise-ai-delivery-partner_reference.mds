@@ -1,0 +1,37 @@
+# Delivery workshop playbook
+
+## Option comparison template
+For each Lean / Balanced / Strategic option, record: user-visible deliverable; explicitly excluded functionality; prerequisites; staffing and effort range; time-to-first-test; governance gate; operating model; cost drivers; irreversible decisions; failure mode; recommendation condition.
+
+## Dependency register template
+`Deliverable | prerequisite | hard/soft | upstream owner | needed by | readiness evidence | fallback | delay impact`
+Do not assign a person without confirmation. Distinguish a technical dependency from a policy/approval dependency and an SME decision dependency.
+
+## Definition of done for an AI-enabled workflow
+- Representative real or approved synthetic input passes schema and quality checks.
+- Correctness benchmark, edge cases, and failure routing are documented and reviewed by SME.
+- Human decision points and audit trail are tested.
+- Identity, data permissions, privacy, deployment and monitoring gates are satisfied for the intended environment.
+- Named operational owner accepts runbook, incident route, refresh/retraining plan, and cost monitoring.
+- Business value measurement is agreed before claiming impact.
+
+## Worked scenario: M&A document intelligence
+Business goal: reduce time analysts spend locating, classifying, and normalizing deal materials. Do not silently replace valuation judgment.
+- Lean: SharePoint + checklist + Copilot-assisted document triage; analyst maps exceptions; no valuation engine rewrite.
+- Balanced: deterministic ingestion, taxonomy, selective LLM fallback, P&L extraction/mapping with reviewer feedback, Excel retained as calculation system.
+- Strategic: governed knowledge vault, reusable agent services, workbook lineage, multi-BU adapters, integrated analyst workbench; higher security, versioning and support burden.
+Key distinction: tracing formula dependencies is not the same as simulating economic driver changes. Validate mapping against analyst-approved workbook outputs; record missing gold-standard examples as a blocker.
+
+## Worked scenario: cash application
+Business goal: reduce manual reconciliation and improve exception visibility.
+Separate bank/remittance/receivables ingestion and matching analytics from operational review and approval state. Prefer Azure SQL for application transactions and Databricks for analytical processing where these fit approved architecture. Explicitly verify source access, PHI/PII treatment, audit controls, and whether posting back to source system is in scope. A demo with mock data is not a production reconciliation benefit.
+
+## Decision record
+`Decision | date | owner | options considered | evidence | assumption | rationale | risks accepted | revisit trigger`
+
+## Example facilitation sequence (30 minutes)
+5 minutes: state the business decision and fixed constraints.
+8 minutes: challenge hidden assumptions and identify critical dependencies.
+10 minutes: compare three delivery options and exclusions.
+5 minutes: select smallest falsifiable vertical slice and acceptance test.
+2 minutes: name decision owner, actions, and revisit date.
