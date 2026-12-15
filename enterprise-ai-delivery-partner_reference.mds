@@ -35,3 +35,12 @@ Separate bank/remittance/receivables ingestion and matching analytics from opera
 10 minutes: compare three delivery options and exclusions.
 5 minutes: select smallest falsifiable vertical slice and acceptance test.
 2 minutes: name decision owner, actions, and revisit date.
+
+# Research and design sources
+- Agent Skills specification: https://agentskills.io/specification . Use concise YAML name/description, portable SKILL.md, optional on-demand references, progressive disclosure.
+- Anthropic Skill authoring best practices: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices . Keep instructions concise, concrete, and tested; use appropriate degrees of freedom.
+- Anthropic planning guide: https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude/planning-and-design . Define use cases, measurable success, workflow gates, and test triggering.
+- Atlassian project dependencies: https://www.atlassian.com/agile/project-management/project-management-dependencies . Identify dependency types, sequencing and cross-team blockers.
+- Atlassian trade-off analysis: https://www.atlassian.com/team-playbook/plays/trade-offs . Explicitly negotiate time, cost, scope, quality and risk; revisit decisions when constraints change.
+- Google Site Reliability Workbook: https://sre.google/workbook/table-of-contents/ . Include production readiness, monitoring, toil reduction, and operational ownership.
+
