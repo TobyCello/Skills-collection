@@ -216,3 +216,194 @@ For every shortlisted service record: requirement, fit, reasons not to use, alte
 Research protocol: open the relevant official page, confirm last updated date where available, inspect linked service limits/pricing/region pages for consequential details, cite the exact pages used, and distinguish documentation from organizational platform approval.
 
 
+# Generalized enterprise platform architecture practices
+
+Use this reference when the solution will run inside a governed enterprise platform. These practices are normalized from architecture reviews, platform-provisioning discussions, data-platform reviews, application-design reviews, and reusable AI platform patterns. Do not expose organization names, project names, people, account details, ticket links, internal URLs, network ranges, budgets, or sensitive workload data.
+
+## 1. Architecture must precede provisioning, but constraints must be visible
+
+Define the intentional architecture from workload requirements first. Then document enterprise constraints such as approved regions, IP capacity, available landing zones, shared clusters, platform offerings, identity patterns, compliance certification, and lead times. Do not let the first available service become the architecture by accident. When a constraint forces a compromise, record the intended choice, constrained choice, impact, and revisit trigger in an ADR.
+
+Real case pattern: a workload's preferred region may be driven by data gravity and paired-region strategy, while address-space availability forces a temporary alternative. State both rather than presenting the constraint-driven deployment as the ideal design.
+
+## 2. Consult platform owners before finalizing the service map
+
+Before committing to services, validate the proposal with the owners of data engineering, cloud/platform engineering, identity, network, security, database, AI/ML platform, and operations. Obtain their reference architectures, service catalog, onboarding prerequisites, and support boundaries.
+
+Do not ask only, "Can you provision this?" Ask:
+- Is this an approved platform capability?
+- Is there an existing shared service or reusable pattern?
+- Who owns build, configuration, upgrades, incidents, and KTLO?
+- What identity, network, data, and compliance prerequisites are mandatory?
+- What environments and promotion path are supported?
+- What lead times or quotas affect the delivery plan?
+
+## 3. Distinguish diagrams and required architecture views
+
+A process flow is not a solution architecture, and a solution architecture is not a deployment diagram. Maintain connected views:
+
+1. Business context and scope boundaries
+2. System context and trust boundaries
+3. Logical component and data-flow architecture
+4. Data engineering and information architecture
+5. AI/ML or deterministic decision architecture
+6. Application front-end, API, workflow, and state architecture
+7. Platform and deployment topology
+8. Identity, security, privacy, and compliance
+9. DevSecOps, CI/CD, MLOps/GenAIOps, and environments
+10. Observability, reliability, backup, DR, cost, and operational ownership
+11. Nonfunctional requirements and acceptance thresholds
+12. Phase evolution, dependencies, open decisions, and ADRs
+
+Every Azure icon must have a defined responsibility. Avoid a single Databricks, Kubernetes, Foundry, or database icon that ambiguously represents several capabilities.
+
+## 4. Separate operational and analytical workloads
+
+Use an operational database for interactive application transactions, workflow state, locking, approvals, comments, and feedback when the UX requires millisecond or sub-second response. Use a lakehouse or analytical platform for batch/stream processing, feature engineering, model training, governed analytics, and large-scale transformation.
+
+A common enterprise pattern is:
+
+browser -> API/backend -> operational relational database
+
+and
+
+operational database -> federation, CDC, event, or pipeline -> analytical platform
+
+The data can remain in the operational store while an analytical engine reads it through supported federation. Validate write semantics, freshness, concurrency, and cost. Do not make a UI write directly to an analytical warehouse merely because the data is already there.
+
+Exception: a very small internal application may use a platform-native UI and analytical tables for an MVP when low concurrency, low availability needs, and accepted cluster dependency make the simplification worthwhile. Label it a deliberate scoped exception with a scale-out trigger.
+
+## 5. Right-size application hosting
+
+Select hosting based on user count, traffic pattern, integration, compliance, platform standards, and operating ownership.
+
+- Prefer App Service or Container Apps for a small managed web/API workload when no Kubernetes-specific capability is needed.
+- Use an enterprise shared AKS namespace when the organization already operates the cluster and the workload needs the standard container platform, service mesh, deployment controls, or platform integrations.
+- Use a separate specialized compute environment for confidential or sensitive ML workloads when the security model requires it; do not assume the web application and ML workloads belong on the same cluster.
+- Use a platform-native lightweight app only when its UX, availability, authentication, and support limits are acceptable.
+
+Real case pattern: a thin application for fewer than a few dozen users does not justify a new dedicated Kubernetes cluster, but may reasonably use a namespace on an existing managed enterprise cluster.
+
+## 6. Let data gravity influence region and topology
+
+Locate compute near the dominant governed data source when feasible. Evaluate:
+- source and consumer regions
+- volume and movement frequency
+- inter-region latency
+- ingress/egress cost
+- data-sharing mechanism
+- residency and compliance
+- paired-region and DR strategy
+- platform and network capacity
+
+Cross-region data sharing may be technically possible but introduces latency, network cost, operational dependencies, and failure modes. Treat region selection as an architecture decision, not a deployment detail.
+
+## 7. Prefer managed and enterprise-standard services
+
+Use PaaS and managed services first. Reuse enterprise identity, network, secret management, observability, artifact repositories, code repositories, scanning, and shared platform controls. Avoid project-built VMs, custom security control planes, locally managed servers, and duplicated tooling unless requirements make the standard unsuitable.
+
+Enterprise standard does not mean automatic fit. Record exceptions when the standard fails a functional or nonfunctional requirement.
+
+## 8. Design reusable platforms as composable modules
+
+For shared AI and agent platforms, expose capabilities as configurable modules or APIs, such as data access, digitization, chunking, embeddings, retrieval, model inference, tools, orchestration, evaluation, human review, and post-processing. Allow a use case to compose only what it requires.
+
+Design goals:
+- reuse prompts, policies, components, and approved integrations
+- inherit existing security, privacy, audit, and architecture evidence
+- meter usage and allocate cost
+- keep application data isolated
+- support bring-your-own approved service instances where justified
+- remain extensible without coupling the platform to one model or orchestration framework
+- evolve from business demand, not technology novelty
+
+Avoid creating a generic platform before two or more use cases prove reusable requirements.
+
+## 9. Use deterministic methods before probabilistic methods when appropriate
+
+For document processing, classification, matching, or financial decisions:
+- use parsers, schemas, templates, validation rules, and deterministic logic for stable and auditable cases
+- use models for ambiguous or unstructured cases where they add measurable value
+- constrain model output to a schema
+- retain source evidence and lineage
+- prevent a language model from making an irreversible financial or operational decision unless separately validated and governed
+
+Real case pattern: deterministic extraction and business rules handle the common path; model-assisted extraction handles the long tail; humans review recommendations until accuracy evidence supports graduated autonomy.
+
+## 10. Architect dormant seams, not premature services
+
+For future write-back, outbound communications, or autonomous actions, define the interface contract, event/outbox schema, idempotency key, authorization boundary, audit event, and failure behavior without deploying the active service prematurely.
+
+A dormant seam is useful only when later activation can occur without breaking current contracts. Do not build unused infrastructure solely to make a diagram look future-ready.
+
+## 11. Treat security and compliance as architecture inputs
+
+Sensitive-data classification changes platform topology. Capture it before provisioning because it affects encryption, private endpoints, serverless eligibility, identity, network routes, environment separation, logging, data masking, audit, and internal certification.
+
+A technically secure Azure service is not automatically approved for a specific regulated workload. Distinguish:
+- cloud service capability
+- platform configuration
+- workload controls
+- organizational certification and approval
+
+Use least privilege, managed identities where supported, encrypted transit and storage, private connectivity where required, segregated roles, logged access to unmasked data, and data minimization.
+
+## 12. Make provisioning prerequisites part of the critical path
+
+Platform automation can make deployment fast only after prerequisites are complete. Track subscription/resource group, region, environment, VNet/subnet, CIDRs, DNS, private endpoints, Entra groups, RBAC, service identities, secrets, data classification, compliance tier, cost center, quotas, owner, support group, and required approvals.
+
+Do not express provisioning as one task. Separate request preparation, approval, platform execution, connectivity testing, security validation, and handoff.
+
+## 13. Build environment and promotion strategy into the architecture
+
+Define sandbox/spike, development, test/QA, UAT/staging, and production according to risk. Use infrastructure as code, versioned configuration, automated tests, security scans, artifact management, approval gates, and rollback. Avoid manual portal-built production environments.
+
+Environment separation must include data, identities, secrets, network access, model endpoints, queues/topics, and observability, not only compute.
+
+## 14. Design observability across the whole flow
+
+A user-visible result must be traceable through UI, API, workflow, operational state, data pipeline, model/rule version, source data, and external dependency. Use a correlation ID across layers.
+
+Monitor:
+- user and business outcomes
+- API latency, errors, saturation, and dependency health
+- queue depth, retries, dead letters, and age
+- pipeline freshness, completeness, quality, and reconciliation
+- model and agent task success, groundedness, safety, latency, and cost
+- access, administrative changes, and security events
+- infrastructure, database, and network health
+
+Define alert owner, severity, response, runbook, and SLO. Logging without actionability is not observability.
+
+## 15. Plan KTLO and ownership before production
+
+For each component identify service owner, application owner, data owner, model owner, security owner, incident responder, change approver, cost owner, and vendor dependency. Include patching, upgrades, capacity, model refresh, prompt/configuration control, certificate/secret rotation, backup restore, DR tests, and support hours.
+
+A vendor or project team delivering the application does not establish a sustainable operating model by itself. Recurring support and maintenance capacity must be explicit.
+
+## 16. Use real architecture trade-off cases
+
+### Case A: Databricks versus operational database
+Choose Azure SQL or managed PostgreSQL for application transactions; make the data available to Databricks through federation, CDC, or pipelines for analytics. Use Databricks-native UI/tables only as a constrained MVP exception.
+
+### Case B: Container Apps versus shared AKS
+Use Container Apps for a small independent API or worker when the enterprise supports it. Use a shared AKS namespace when enterprise deployment, mesh, network, policy, and operations are standardized there. Avoid a dedicated cluster for a small application.
+
+### Case C: Databricks ML versus Azure Machine Learning
+Use Databricks ML when feature engineering, training, experiment tracking, and operations are already lakehouse-centered. Add Azure Machine Learning only for differentiated capabilities or organizational standards. Do not duplicate model registries, pipelines, endpoints, and monitoring without a clear boundary.
+
+### Case D: model platform versus custom agent runtime
+Use a managed agent platform when managed model access, tools, evaluation, tracing, identity, and governance reduce engineering. Use a custom runtime when portability, unsupported tools, custom orchestration, or runtime control are mandatory. Separate agent reasoning from application transaction and authorization logic.
+
+### Case E: read/recommend versus write/act
+Start read-only for high-impact systems. Validate recommendations against known outcomes, retain explanations and lineage, collect structured reviewer feedback, and add idempotent write-back with approval and read-back controls in a later phase.
+
+## 17. Normalization and sensitivity rules
+
+When applying internal lessons:
+- Replace organization and project names with workload types.
+- Replace exact names with roles such as platform architect, data platform owner, or security reviewer.
+- Replace internal URLs, ticket IDs, account names, network details, and budgets with generic prerequisites.
+- Preserve real technology names and architectural terms: Azure SQL, Databricks, Unity Catalog, SQL federation, AKS namespace, Container Apps, private endpoint, managed identity, medallion architecture, CI/CD, IaC, RTO, RPO, SLO, OpenAPI, outbox, CDC, and ADR.
+- Use generalized scale descriptors unless an exact number is essential and non-sensitive, such as small internal application, high-volume batch, or sub-second interactive workflow.
+- Never imply that an internal pattern is universal Azure guidance. Label it enterprise practice, case-derived lesson, exception, or Microsoft-documented recommendation.
