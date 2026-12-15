@@ -1,0 +1,218 @@
+# Architecture discovery and review
+
+## Discovery canvas
+
+Capture: business outcome; users; process; critical flows; data; integrations; quality attributes; security classification; regulatory constraints; current estate; enterprise standards; deadline; budget; team skills; support model; known decisions; disputed assumptions.
+
+## Architecture review quality gate
+
+### Business and scope
+- Architecture is traceable to measurable business and user outcomes.
+- MVP is an end-to-end vertical slice, not disconnected components.
+- Scope exclusions and future-state triggers are explicit.
+
+### Reliability
+- Availability, RTO, RPO, backup, restore, failover, retry, idempotency, and degraded mode are defined.
+- Single points of failure and regional dependencies are visible.
+- Recovery is tested, not only documented.
+
+### Security and governance
+- Identity, authorization, secrets, encryption, network boundaries, data classification, retention, audit, and threat model are explicit.
+- Human and agent permissions follow least privilege.
+- Responsible AI, content safety, privacy, evaluation, and approval controls fit the risk.
+
+### Operations and delivery
+- IaC, CI/CD, environments, configuration, telemetry, SLOs, alerts, runbooks, patching, ownership, and support are designed.
+- Platform and security prerequisites have named owners and required-by dates.
+- Delivery plan contains integration, test, migration, cutover, adoption, and handoff work.
+
+### Performance and cost
+- Scaling unit, latency, throughput, concurrency, data volume, and load-test thresholds are defined.
+- Cost model includes compute, storage, transactions, tokens, networking/egress, observability, licenses, environments, and support.
+- Idle and duplicated-platform costs are visible.
+
+## Trade-off matrix
+
+Score only after defining non-negotiable quality floors. Use 1-5 scores with evidence and weights for: business fit, delivery speed, security, reliability, performance, data fit, integration, operations, skills, cost, lock-in, reversibility, and platform approval. Do not allow weighted totals to hide a failed mandatory requirement.
+
+## Dependency map
+
+Classify each dependency:
+
+- platform: subscription, landing zone, quota, region, environment
+- identity/security: Entra groups, managed identity, RBAC, secrets, certificates, review
+- network: VNet, subnet, DNS, firewall, private endpoint, ingress/egress
+- data: source approval, contract, quality, historical depth, refresh, retention
+- integration: API/event contract, credentials, sandbox, rate limits, test owner
+- delivery: people, vendor, procurement, architecture decision, release window
+- governance: privacy, Responsible AI, architecture review, compliance
+- operations: SLO, support, runbooks, monitoring, backup, DR
+
+For each give owner, status, required-by date, lead time, blocking impact, fallback, and evidence.
+
+## Architecture Decision Record
+
+- Title and status
+- Context and decision deadline
+- Requirements and constraints
+- Options considered
+- Decision and rationale
+- Trade-offs and consequences
+- Security, reliability, cost, and operational impact
+- Validation evidence
+- Revisit trigger and owner
+
+## Red-team prompts
+
+- Remove one major service. What breaks and what becomes simpler?
+- Assume the source API is delayed by eight weeks. What slice can still ship?
+- Assume volume is ten times the estimate. Which component fails first?
+- Assume private connectivity and enterprise identity are mandatory. What changes?
+- Assume the model or agent is wrong in a high-impact case. What detects, contains, and reverses it?
+- Assume the original team leaves after launch. Can operations support this design?
+- Which component duplicates an existing platform capability?
+- Which milestone is based on an unvalidated assumption?
+
+## Implementation roadmap
+
+Organize into: decisions and spikes; platform foundation; walking skeleton; MVP vertical slices; nonfunctional hardening; governance approval; production readiness; cutover/adoption; operations; future-state triggers. Mark critical path and parallel tracks. Avoid date commitments until estimates and external lead times are validated.
+
+
+# Official Microsoft Learn path
+
+Use courses to strengthen architecture reasoning, not as the only evidence for product behavior.
+
+## Core solution architecture
+
+1. Azure Architecture Center: https://learn.microsoft.com/en-us/azure/architecture/
+2. Azure Well-Architected Framework: https://learn.microsoft.com/en-us/azure/well-architected/
+3. Cloud Adoption Framework: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/
+4. AZ-305: Design infrastructure solutions, 3 hr 39 min: https://learn.microsoft.com/en-us/training/paths/design-infranstructure-solutions/
+5. AZ-305T00-A: Design Microsoft Azure Infrastructure Solutions, 4 days: https://learn.microsoft.com/en-us/training/courses/AZ-305T00
+6. AZ-305 study guide: https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305
+
+Recommended order: Well-Architected fundamentals -> Architecture Center decision guides -> AZ-305 infrastructure path -> identity/governance, storage, business continuity, and implementation labs -> architecture review of a real workload.
+
+## AI and agent architecture
+
+1. Microsoft Foundry training hub: https://learn.microsoft.com/en-us/training/azure/ai-foundry
+2. Develop AI agents on Azure, 10 hr 42 min: https://learn.microsoft.com/en-us/training/paths/develop-ai-agents-azure/
+3. Develop AI agents with Microsoft Foundry and Visual Studio Code, 1 hr 35 min: https://learn.microsoft.com/en-us/training/modules/develop-ai-agents-azure-vs-code/
+4. Build and extend AI agents with Microsoft Foundry, 59 min: https://learn.microsoft.com/en-us/training/modules/build-extend-ai-agents/
+
+Add hands-on work for retrieval evaluation, tool authorization, tracing, prompt/version governance, responsible AI, latency, and cost.
+
+## Data and lakehouse architecture
+
+1. Azure Databricks architecture: https://learn.microsoft.com/en-us/azure/databricks/getting-started/architecture
+2. Databricks well-architected framework: https://learn.microsoft.com/en-us/azure/databricks/lakehouse-architecture/
+
+Pair platform courses with Azure SQL, Cosmos DB, Storage, Fabric, and Azure AI Search documentation according to the workload. Do not infer that a data platform is an operational application database.
+
+## Learning-plan output
+
+For each learner provide: goal, current level, course/module, hands-on architecture exercise, expected artifact, estimated study time, and evidence of mastery. Prefer a real ADR, option matrix, threat model, reliability plan, and deployment design over completion badges alone.
+
+# Azure service selection playbook
+
+Use these tables as decision prompts, not automatic mappings. Verify current service capabilities and enterprise availability before finalizing.
+
+## Compute and application hosting
+
+| Need | Prefer | Consider instead when | Key trade-offs |
+|---|---|---|---|
+| Managed web/API hosting with conventional runtime | Azure App Service | Container Apps for container-first or event-driven workloads; AKS for platform-level Kubernetes needs | Low operations; less orchestration control |
+| Containerized APIs, workers, jobs, scale-to-zero | Azure Container Apps | App Service for simple web apps; AKS for custom networking/orchestration and shared cluster platform | Managed Kubernetes substrate; fewer low-level controls than AKS |
+| Complex Kubernetes platform, custom operators, service mesh, specialized scheduling | AKS | Container Apps if requirements do not need cluster control | Highest flexibility and operational burden |
+| Event-triggered short-lived code | Azure Functions | Container Apps Jobs for containerized jobs; Logic Apps for integration workflow | Execution/runtime limits and cold-start behavior require verification |
+| Long-running parallel/HPC jobs | Azure Batch | AKS or Databricks when workloads align with those platforms | Pool management and workload-specific engineering |
+| Legacy or OS-level control | Azure VMs / VM Scale Sets | Managed PaaS when application can be modernized | Maximum control, maximum patching and operations |
+| Workflow and connector-led orchestration | Azure Logic Apps | Durable Functions for code-centric orchestration | Connector convenience versus workflow cost and source control complexity |
+
+Do not select AKS merely for containers, enterprise scale, or future flexibility. Require a concrete cluster-control need and an operating team.
+
+## API, messaging, events, and streaming
+
+| Need | Prefer | Distinguish from |
+|---|---|---|
+| API gateway, policies, products, quotas, developer onboarding | Azure API Management | Front Door is global ingress/WAF; Application Gateway is regional L7 ingress; neither replaces API lifecycle management |
+| Durable enterprise commands and queues | Azure Service Bus | Event Grid routes notifications; Event Hubs ingests high-volume streams |
+| Event notification and fan-out | Azure Event Grid | Service Bus for commands/work queues and stronger broker semantics |
+| Telemetry or high-throughput ordered stream ingestion | Azure Event Hubs | Event Grid for discrete notifications |
+| Real-time browser push | Azure Web PubSub / Azure SignalR Service | Service Bus does not directly provide browser realtime UX |
+| Cache, session, rate state | Azure Managed Redis or approved cache service | A cache is not a system of record |
+
+Require semantics: ordering, duplication, replay, dead-lettering, transactions, throughput, retention, consumer model, and backpressure.
+
+## Operational data and storage
+
+| Workload | Typical candidates | Selection anchors |
+|---|---|---|
+| Relational transactional workflow | Azure SQL Database / Managed Instance / PostgreSQL Flexible Server | SQL semantics, ecosystem compatibility, HA, migration constraints, extensions |
+| Globally distributed low-latency NoSQL | Azure Cosmos DB | Partition model, consistency, multi-region writes, request-unit economics |
+| Object and file storage | Azure Blob Storage / ADLS Gen2 / Azure Files | Namespace, analytics integration, protocol, lifecycle, performance tier |
+| Search and retrieval | Azure AI Search | Keyword/vector/hybrid retrieval, filters, indexing, security trimming, scale |
+| Secrets and keys | Azure Key Vault / Managed HSM | Secret, certificate, key custody, HSM or compliance needs |
+
+Default rule: keep application workflow state and transactional writes in an operational database. Use Databricks, Fabric, or a lakehouse for analytical processing, feature engineering, ML, and governed data products unless a documented pattern supports otherwise.
+
+## Analytics and data platform
+
+Compare existing enterprise standards before adding a platform.
+
+- Azure Databricks: strong for Spark/lakehouse data engineering, SQL analytics, ML/MLflow, Unity Catalog, and complex pipelines.
+- Microsoft Fabric: strong for integrated SaaS analytics across ingestion, lakehouse/warehouse, Power BI, and OneLake when Fabric is the organizational standard.
+- Azure Synapse components: assess current roadmap and existing estate before greenfield selection.
+- ADLS Gen2: durable data lake storage, not by itself a complete governance, transformation, or serving platform.
+
+Evaluate workload fit, concurrency, governance, existing skills, semantic layer, BI integration, DevOps maturity, network model, unit economics, and coexistence cost.
+
+## ML, generative AI, and agents
+
+| Need | Candidate | Decision test |
+|---|---|---|
+| Enterprise ML lifecycle and managed endpoints | Azure Machine Learning | Does the team need AML registries, pipelines, managed online/batch endpoints, and Azure-specific governance? |
+| ML inside an established lakehouse | Azure Databricks ML / MLflow | Is data, feature engineering, training, governance, and operations already centered on Databricks? |
+| Generative AI apps and managed agents | Microsoft Foundry and Foundry Agent Service | Do managed model catalog, evaluation, tracing, tool integration, or managed agent capabilities reduce custom work? |
+| Custom agent runtime | App Service, Container Apps, Functions, or AKS plus chosen framework | Are runtime control, portability, custom orchestration, or unsupported tools more important than managed agent features? |
+| Enterprise retrieval | Azure AI Search or approved knowledge platform | Can it meet ingestion, freshness, ACL filtering, ranking, citations, evaluation, and cost needs? |
+
+Avoid using both Azure Machine Learning and Databricks ML unless differentiated responsibilities justify the duplicate MLOps, identity, networking, observability, and support burden.
+
+For agentic systems define: tool permissions, identity propagation, approval boundaries, memory/state, prompt/version management, evaluation dataset, groundedness, task success, latency, cost, content safety, audit trail, and fallback.
+
+## Identity, security, and networking
+
+Prefer Microsoft Entra ID, managed identities, least privilege, workload identities, Key Vault, private endpoints where justified, centralized policy, Defender for Cloud, and layered ingress protection. Do not assume private networking is free: include DNS, routing, firewall, build-agent access, monitoring, and support implications.
+
+Choose Front Door for global HTTP ingress and edge/WAF needs; Application Gateway for regional L7 ingress and WAF; Load Balancer for L4; API Management for API governance. Combine only where each layer has a clear responsibility.
+
+## DevSecOps and observability
+
+- Use Bicep or Terraform according to organizational standard; avoid portal-only production builds.
+- Use GitHub Actions or Azure DevOps according to enterprise controls.
+- Use Azure Monitor, Log Analytics, Application Insights, alerts, dashboards, and trace correlation. Add domain and business metrics.
+- Define SLOs and error budgets for critical flows. Monitoring existence is not operability.
+- Require rollback, backup restore tests, runbooks, ownership, incident routing, and cost alerts before production.
+
+## Recommendation matrix fields
+
+For every shortlisted service record: requirement, fit, reasons not to use, alternatives, maturity/availability to verify, region, network, identity, data boundary, HA/DR, quotas, cost drivers, skills, operational owner, proof needed, and decision status.
+
+# Official source baseline
+
+- Azure Architecture Center: https://learn.microsoft.com/en-us/azure/architecture/
+- Azure Well-Architected Framework: https://learn.microsoft.com/en-us/azure/well-architected/
+- Well-Architected pillars: https://learn.microsoft.com/en-us/azure/well-architected/pillars
+- Well-Architected design essentials: https://learn.microsoft.com/en-us/azure/well-architected/design
+- Cloud Adoption Framework: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/
+- Azure landing zones: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/
+- Azure service comparison and decision guides: https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/technology-choices-overview
+- Azure compute decision guide: https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree
+- Azure data store decision guide: https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/data-store-decision-tree
+- Microsoft Foundry training: https://learn.microsoft.com/en-us/training/azure/ai-foundry
+- Azure Databricks architecture: https://learn.microsoft.com/en-us/azure/databricks/getting-started/architecture
+
+Research protocol: open the relevant official page, confirm last updated date where available, inspect linked service limits/pricing/region pages for consequential details, cite the exact pages used, and distinguish documentation from organizational platform approval.
+
+
